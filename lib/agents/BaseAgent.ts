@@ -29,7 +29,7 @@ export abstract class BaseAgent {
   protected thoughtProcessHistory: ThoughtProcess[] = [];
   protected maxConcurrentTasks: number;
   protected timeout: number;
-  protected model: string = 'claude-3-5-sonnet-20241022';
+  protected model: string = 'claude-sonnet-4-5-20250929';
 
   constructor(config: AgentConfig) {
     this.id = config.id;

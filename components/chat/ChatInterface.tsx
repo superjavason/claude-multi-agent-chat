@@ -41,6 +41,7 @@ export default function ChatInterface() {
   useEffect(() => {
     // Set up WebSocket event handlers
     const handleAgentThinking = (data: ThoughtProcess) => {
+      console.log('[ChatInterface] Received agent thinking:', data);
       setThoughtProcesses(prev => [...prev, data]);
       setAgentActivities(prev => [...prev, {
         id: `thinking-${Date.now()}`,
@@ -54,6 +55,7 @@ export default function ChatInterface() {
     };
 
     const handleAgentResponse = (data: any) => {
+      console.log('[ChatInterface] Received agent response:', data);
       if (data.error) {
         setError(data.error);
         setIsLoading(false);
@@ -68,6 +70,7 @@ export default function ChatInterface() {
           agentName: data.agentName,
           metadata: data.metadata,
         };
+        console.log('[ChatInterface] Adding assistant message:', assistantMessage);
         setMessages(prev => [...prev, assistantMessage]);
         setIsLoading(false);
       }

@@ -52,9 +52,13 @@ export function useWebSocket() {
     
     Object.values(EventType).forEach(eventType => {
       const handler = (data: any) => {
+        console.log(`[WebSocket Hook] Received event: ${eventType}`, data);
         const listeners = listenersRef.current.get(eventType);
         if (listeners) {
+          console.log(`[WebSocket Hook] Forwarding to ${listeners.size} listener(s)`);
           listeners.forEach(listener => listener(data));
+        } else {
+          console.log(`[WebSocket Hook] No listeners registered for ${eventType}`);
         }
       };
       eventListeners.set(eventType, handler);

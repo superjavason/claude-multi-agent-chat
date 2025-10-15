@@ -28,6 +28,26 @@ cp env.example .env.local
 ANTHROPIC_API_KEY=sk-ant-api03-xxxxx
 ```
 
+### 4. 配置代理（可选）
+
+如果您的网络环境无法直接访问 Claude API，需要配置代理：
+
+编辑 `.env.local` 文件，添加代理配置：
+```
+HTTPS_PROXY=http://your-proxy-server:port
+HTTP_PROXY=http://your-proxy-server:port
+```
+
+详细的代理配置说明请参考 [PROXY_SETUP.md](./PROXY_SETUP.md)
+
+### 5. 验证配置（推荐）
+
+在启动应用前，可以运行验证脚本检查配置：
+
+```bash
+pnpm verify-proxy
+```
+
 ## 🚀 启动应用
 
 ### 方法 1：使用启动脚本（推荐）

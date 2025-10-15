@@ -4,6 +4,9 @@ import { parse } from 'url';
 import next from 'next';
 import { EventType, WebSocketMessage, AgentActivity, ThoughtProcess, ToolCall, StreamEvent } from '@/lib/types';
 
+// Import proxy configuration at the very beginning
+import '@/lib/proxy-config';
+
 const dev = process.env.NODE_ENV !== 'production';
 const hostname = 'localhost';
 const port = parseInt(process.env.PORT || '3001', 10);
@@ -77,14 +80,71 @@ export class WebSocketServer {
     });
   }
 
-  private handleUserMessage(sessionId: string, data: any) {
-    console.log(`Received user message for session ${sessionId}:`, data);
+  private async handleUserMessage(sessionId: string, data: any) {
+    console.log(`[${sessionId}] Received user message:`, data);
     
-    // Echo back to acknowledge receipt
-    this.sendToSession(sessionId, EventType.ASSISTANT_MESSAGE, {
-      status: 'processing',
-      message: 'Message received, processing...',
-    });
+    try {
+      // Send processing notification
+      this.sendToSession(sessionId, EventType.ASSISTANT_MESSAGE, {
+        status: 'processing',
+        message: 'Message received, processing...',
+      });
+
+      // Call the chat API to process the message
+      const response = await fetch('http://localhost:3000/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          message: data.content,
+          sessionId: sessionId,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to process message');
+      }
+
+      const result = await response.json();
+      console.log(`[${sessionId}] Chat API response received`);
+      
+      // Extract and send the response data to the client
+      if (result.success && result.response) {
+        const agentResponse = result.response;
+        
+        // Send thought process if available
+        if (agentResponse.thoughtProcess) {
+          console.log(`[${sessionId}] Sending thought process to client`);
+          this.sendAgentThinking(sessionId, agentResponse.thoughtProcess);
+        }
+        
+        // Send tool calls if available
+        if (agentResponse.toolCalls && agentResponse.toolCalls.length > 0) {
+          console.log(`[${sessionId}] Sending ${agentResponse.toolCalls.length} tool calls to client`);
+          agentResponse.toolCalls.forEach((toolCall: ToolCall) => {
+            this.sendToolCalling(sessionId, toolCall);
+          });
+        }
+        
+        // Send subtask information if available
+        if (agentResponse.subTasks && agentResponse.subTasks.length > 0) {
+          console.log(`[${sessionId}] Processing ${agentResponse.subTasks.length} subtasks`);
+          // You can add more detailed subtask handling here if needed
+        }
+        
+        // Send the final response
+        console.log(`[${sessionId}] Sending final response to client`);
+        this.sendAgentResponse(sessionId, agentResponse);
+      } else {
+        throw new Error('Invalid response from Chat API');
+      }
+      
+    } catch (error) {
+      console.error(`[${sessionId}] Error processing message:`, error);
+      this.sendError(sessionId, error as Error);
+    }
   }
 
   private startHeartbeat() {

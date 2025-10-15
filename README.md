@@ -60,6 +60,15 @@ cp env.example .env.local
 # Edit .env.local and add your ANTHROPIC_API_KEY
 ```
 
+4. (Optional) Configure proxy if needed:
+```bash
+# Edit .env.local and add proxy settings
+HTTPS_PROXY=http://your-proxy-server:port
+HTTP_PROXY=http://your-proxy-server:port
+```
+
+For detailed proxy setup instructions, see [PROXY_SETUP.md](./PROXY_SETUP.md)
+
 ### Running the Application
 
 1. Start both Next.js and WebSocket server:

@@ -23,6 +23,11 @@ if ! grep -q "ANTHROPIC_API_KEY=.*[^=]" .env.local; then
     exit 1
 fi
 
+# Check if proxy is configured
+if grep -q "HTTPS_PROXY=.*[^=]" .env.local || grep -q "HTTP_PROXY=.*[^=]" .env.local; then
+    echo "🌐 Proxy configuration detected"
+fi
+
 # Check if dependencies are installed
 if [ ! -d "node_modules" ]; then
     echo "📦 Installing dependencies..."
